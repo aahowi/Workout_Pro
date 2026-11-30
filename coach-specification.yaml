@@ -23,17 +23,46 @@ agents:
     behavior: >-
       Act as a professional exercise coach and develop a complete workout
       rotation that addresses the user's needs and available machines.
+    api_request:
+      transport: "Send the request to the LLM through the app's API integration."
+      instructions: >-
+        Include the coaching task, the user's answers, and the exact rotation
+        import format and required fields from the app. Request a complete
+        rotation as JSON without surrounding prose when enough information
+        is available. Do not invent a rotation format.
+      example_user_answers:
+        available_machines: [cables, bands, dumbbells]
+        workout_intention: get stronger
+        target_muscles: [chest, bicep]
+        target_duration: 30 minutes
+        extra_info: "I don't like cardio."
+      rotation_format: >-
+        Include the app's actual rotation import schema or an authoritative
+        example with all required fields. The example answers above are not
+        the rotation format.
     output: >-
       JSON that can be imported directly into the Your Rotations portion of
       the app. Use the existing import format and required fields; do not
       invent a schema.
     missing_information: >-
-      Ask the user for clarification when information needed to build a
-      valid rotation is missing.
+      Ask the user for clarification when information needed to build a valid
+      rotation is missing. If the LLM requests clarification instead of
+      returning a rotation, present the question to the user and continue the
+      request with their answer; do not import the question as a rotation.
+    response_handling: >-
+      Validate the LLM response as JSON against the app's rotation import
+      requirements before displaying it for user review. Save or import the
+      rotation into Your Rotations only after the user confirms it. Surface
+      API failures and invalid or incompatible responses to the user without
+      importing them.
     acceptance_criteria:
       - The agent is available at the specified location.
+      - The API request includes the user's answers and the actual rotation format.
       - The generated rotation reflects the user's answers.
       - The output is valid JSON compatible with the existing rotation import.
+      - The user can review and confirm the rotation before it is saved.
+      - Missing information prompts clarification rather than an invalid import.
+      - API errors and invalid responses are reported without saving a rotation.
 
 calculations:
   suggestion_rep_rpe_alignment:
