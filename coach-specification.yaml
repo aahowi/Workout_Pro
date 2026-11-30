@@ -1,0 +1,91 @@
+version: 1
+purpose: >-
+  Specify desired app behavior for Claude Code to implement in the Python
+  code and webpages. This file is a specification, not runtime configuration.
+implementation_guidance:
+  - Locate the existing page, data models, and related behavior before making changes.
+  - Preserve existing behavior outside the scope of each section.
+  - Update or add focused tests for the specified behavior and edge cases.
+  - Ask for clarification when the existing app or this specification does not
+    define enough information to implement a behavior reliably.
+
+agents:
+  agent_build_new:
+    location: "Home/Coach/Build New Rotation"
+    type: ai
+    purpose: Create a new workout rotation based on the user's answers.
+    inputs:
+      - available_machines
+      - workout_intention
+      - target_muscles
+      - target_duration
+      - extra_info
+    behavior: >-
+      Act as a professional exercise coach and develop a complete workout
+      rotation that addresses the user's needs and available machines.
+    output: >-
+      JSON that can be imported directly into the Your Rotations portion of
+      the app. Use the existing import format and required fields; do not
+      invent a schema.
+    missing_information: >-
+      Ask the user for clarification when information needed to build a
+      valid rotation is missing.
+    acceptance_criteria:
+      - The agent is available at the specified location.
+      - The generated rotation reflects the user's answers.
+      - The output is valid JSON compatible with the existing rotation import.
+
+calculations:
+  suggestion_rep_rpe_alignment:
+    location: "Home/Coach/Selected Rotation/selected workout/active_session"
+    type: calculated
+    purpose: Help the user align their reps, RPE, and workout intention.
+    inputs:
+      - target_reps
+      - previous_rpe
+      - target_intention
+    logic:
+      target_rep_ranges:
+        build_strength:
+          minimum: 3
+          maximum: 5
+        hypertrophy:
+          minimum: 8
+          maximum: 12
+        endurance:
+          minimum: 15
+          maximum: 20
+      rpe: "RPE must be greater than 7."
+    ask_clarity: >-
+      If the inputs are misaligned, ask the user to clarify or rectify them
+      and provide suggestions to help align reps and RPE with their intention.
+      Treat previous RPE as historical information, not a value to rewrite.
+    missing_information: >-
+      Ask the user for clarification when an input is missing or the
+      intention cannot be matched to a specified range.
+    acceptance_criteria:
+      - The suggestion is available at the specified location.
+      - Rep range endpoints are inclusive, and an RPE of exactly 7 is misaligned.
+      - Misalignment prompts clarification and actionable suggestions.
+      - Existing historical RPE values are not changed by the suggestion.
+    examples:
+      - inputs:
+          target_reps: 5
+          previous_rpe: 8
+          target_intention: build_strength
+        expected: aligned
+      - inputs:
+          target_reps: 6
+          previous_rpe: 8
+          target_intention: build_strength
+        expected: ask for clarification and suggest alignment
+      - inputs:
+          target_reps: 12
+          previous_rpe: 7
+          target_intention: hypertrophy
+        expected: ask for clarification and suggest alignment
+      - inputs:
+          target_reps: 20
+          previous_rpe: 8
+          target_intention: endurance
+        expected: aligned
