@@ -25,6 +25,19 @@ agents:
       rotation that addresses the user's needs and available machines.
     api_request:
       transport: "Send the request to the LLM through the app's API integration."
+      model_selection:
+        guidance: >-
+          Replace these placeholders with the intended providers and model
+          IDs. Select the user's authorized tier on the server. Keep API keys
+          in server-side secret storage, not in this file. This specification
+          does not configure the app at runtime by itself.
+        models:
+          free:
+            provider: provider_name
+            model: free_model_id
+          paid:
+            provider: provider_name
+            model: paid_model_id
       instructions: >-
         Include the coaching task, the user's answers, and the exact rotation
         import format and required fields from the app. Request a complete
