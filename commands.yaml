@@ -603,11 +603,13 @@ groups:
         response: "Rest skipped. Next up: {next_exercise}."
         notes: The rest timer starts on its own after each set, so there is no start command. Skip rest ends the timer and moves to the next exercise.
       - id: pause_workout
+        follow_up: false
         phrases: [pause, pause workout, pause this workout, hold on, hang on]
         response: Workout paused. Say resume when you're ready to continue.
         wrong_state_response: "@no_workout"
         notes: Python tracks the paused flag on the session; timers and rest should hold while paused.
       - id: resume_workout
+        follow_up: false
         phrases: [resume, resume workout, unpause, continue workout, keep going]
         response: Resuming the workout.
         wrong_state_response: "The workout isn't paused."
