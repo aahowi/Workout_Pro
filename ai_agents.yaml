@@ -27,14 +27,11 @@ agents:
       transport: "Send the request to the LLM through the app's API integration."
       model_selection:
         guidance: >-
-          Replace these placeholders with the intended providers and model
-          IDs. Select the user's authorized tier on the server. Keep API keys
-          in server-side secret storage, not in this file. This specification
-          does not configure the app at runtime by itself.
+          Replace the placeholders with the intended paid provider and model
+          ID. This agent uses the paid model. Keep API keys in server-side
+          secret storage, not in this file. This specification does not
+          configure the app at runtime by itself.
         models:
-          free:
-            provider: provider_name
-            model: free_model_id
           paid:
             provider: provider_name
             model: paid_model_id
@@ -76,6 +73,98 @@ agents:
       - The user can review and confirm the rotation before it is saved.
       - Missing information prompts clarification rather than an invalid import.
       - API errors and invalid responses are reported without saving a rotation.
+
+  agent_command_fallback:
+    location: "Home/Coach command interface and active workout command interface"
+    type: ai
+    purpose: Answer eligible comments not handled by the existing command flow.
+    inputs:
+      - user_comment
+      - app_location
+      - applicable_json_template
+      - relevant_session_context
+    model_selection:
+      guidance: >-
+        Replace these placeholders with the intended free provider and model
+        ID. This agent uses the free model. Keep API keys in server-side
+        secret storage, not in this file. This specification does not
+        configure the app at runtime by itself.
+      models:
+        free:
+          provider: provider_name
+          model: free_model_id
+    routing: >-
+      Run as the command flow's final fallback after existing higher-priority
+      commands and safety rules. Coordinate with commands_prompt.yaml: its
+      topic guard must not block a mixed-topic comment before this agent can
+      evaluate it. Preserve the existing safety response and pending-command
+      behavior.
+    scope:
+      included:
+        - exercise
+        - workout
+        - muscle
+        - rotation
+        - circuit
+        - routine
+        - lifting
+        - yoga
+        - stretching
+        - calisthenics
+        - session logging
+      excluded:
+        - nutrition
+        - supplements
+        - sleep
+        - diet
+        - prescriptions
+        - creatine
+        - testosterone
+        - peptides
+        - general medical advice
+        - recovery gear and wearables
+      default_response: "This app only handles workouts, lifting, calisthenics, yoga, and session logging. Nutrition, supplements, and other topics aren't covered."
+      behavior: >-
+        First evaluate the comment's meaning and context, not just keywords.
+        For an in-scope comment, answer the workout-related request. For an
+        exclusively excluded or unrelated comment, return the default response
+        exactly. For a mixed comment, answer only the independent in-scope
+        portion and decline the excluded portion using the default response;
+        do not provide advice on excluded topics. If the in-scope portion
+        cannot be answered independently without addressing the excluded
+        topic, return only the default response.
+    api_request: >-
+      Send the comment, its app location, relevant session context, and the
+      applicable JSON template to the free LLM. The template identifies where
+      the comment came from and supplies the existing format and required
+      fields for any proposed rotation or exercise. Instruct the LLM to
+      follow the scope rules and use that format rather than inventing one.
+    response_handling: >-
+      Show ordinary answers in user-friendly language. When a response
+      proposes a rotation or exercise change as JSON, validate it against
+      the applicable app format before presenting a user-friendly explanation
+      of the proposed change; do not show the raw JSON to the user. Apply or
+      save the validated JSON only after explicit user approval, using the
+      existing confirmation flow. Rejection must leave app data unchanged.
+      Surface API failures and invalid or incompatible responses without
+      applying or saving them.
+    acceptance_criteria:
+      - Existing higher-priority commands and safety responses take precedence.
+      - Exclusively excluded or unrelated comments receive the exact default response.
+      - Mixed comments receive only independent workout guidance and the default response.
+      - The request includes the originating location and applicable JSON template.
+      - Generated rotation or exercise JSON is validated and described without exposing raw JSON.
+      - Proposed changes are saved or applied only after user approval.
+      - API errors and invalid JSON do not cause changes to be applied or saved.
+    examples:
+      - comment: "What muscles do push-ups work?"
+        expected: "Answer the workout question."
+      - comment: "Should I take creatine?"
+        expected: "Return the default response."
+      - comment: "How do I perform a squat, and should I take creatine?"
+        expected: "Explain the squat and return the default response for creatine."
+      - comment: "How should I lift while taking creatine?"
+        expected: "Return the default response if the workout question cannot be answered independently."
 
 calculations:
   suggestion_rep_rpe_alignment:

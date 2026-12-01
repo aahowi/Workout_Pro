@@ -156,7 +156,7 @@ shared_responses:
   no_workout_start: No workout is running. Say start next workout to begin.
   no_workout_print: No workout is running to print.
   stop_medical: Stop now. Please get help from a qualified professional.
-  off_topic: "This app only handles workouts\u2014lifting, calisthenics, yoga, and session logging. Nutrition, supplements, and other topics aren't covered."
+  off_topic: "This app only handles workouts, lifting, calisthenics, yoga, and session logging. Nutrition, supplements, and other topics aren't covered."
   empty_input: Enter a workout question or logging command for lifting, calisthenics, or yoga.
 
 # Every reply ends with a question that tells the user what they can do next.
@@ -791,10 +791,10 @@ groups:
 
   # -------------------------------------------------------------- topic guard
   - id: topic_guard
-    description: "Restricts the app to workouts, lifting and strength, calisthenics and bodyweight, yoga and mobility, and workout logging/commands. Runs after every other group (including near_match), so any command already handled above never reaches here. It is a hard-block only, no allow-list: text with no keyword from any list below is treated as ambiguous and passed through to the ai group, so keyword-less fitness questions (e.g. \"what muscle group does this work\") keep working. Blocks nutrition/diet, supplements, general medical advice, off-topic chat/spam (jokes, trivia, etc.), and other named off-topic domains before they reach the AI group."
+    description: "Runs after higher-priority groups, including near_match. Handle empty input here; route other unmatched text to agent_command_fallback in ai_agents.yaml for contextual scope evaluation. The keyword lists below are examples of excluded topics, not hard-block matches: a mixed-topic comment must reach the agent so it can answer an independent workout portion and decline the excluded portion."
     priority: 7
     defaults: {match_type: keyword, requires_state: any, engine: python}
-    notes: Whole word match only, same mechanism as group safety. recovery_gear_or_wearables is part of excluded_topics but has no keyword list yet (nothing concrete to match on); add phrases here if/when examples come up. Does not run on text already captured as a note by group notes, same as safety.
+    notes: "The off_topic_* intents and their phrases document excluded-topic examples; do not return their responses on a keyword match before the AI scope check. The fallback returns @off_topic for exclusively excluded or unrelated text and handles mixed comments as specified in ai_agents.yaml. Empty input remains a local response. Does not run on text already captured as a note by group notes, same as safety."
     intents:
       - id: off_topic_nutrition_and_diet
         response: "@off_topic"
@@ -884,7 +884,7 @@ groups:
 
   # -------------------------------------------------------------------- AI
   - id: ai
-    description: The last resort for in-scope text. If nothing else matches (including topic_guard, so the text is not off-topic), the AI answers the question. If AI is unavailable, the user gets a simple "say help" message.
+    description: "The last resort for unmatched text. agent_command_fallback in ai_agents.yaml evaluates scope and answers eligible portions. If AI is unavailable, the user gets a simple 'say help' message."
     priority: 7
     defaults: {requires_state: any, engine: ai}
     intents:
@@ -901,4 +901,4 @@ groups:
         match_type: ai_fallback
         phrases: ["*"]
         response: I can't reach AI right now. Say help to see what I can do.
-        notes: Catch-all. AI gets the text plus session JSON in one pass. Any proposed change opens confirm_change. The response is only shown when AI is unavailable.
+        notes: Catch-all. Send the text, app location, relevant session context, and applicable JSON template to agent_command_fallback. Validate proposed JSON and show a user-friendly explanation; any proposed change opens confirm_change before applying. The response is only shown when AI is unavailable.
