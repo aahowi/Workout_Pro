@@ -791,10 +791,10 @@ groups:
 
   # -------------------------------------------------------------- topic guard
   - id: topic_guard
-    description: "Restricts the app to workouts, lifting and strength, calisthenics and bodyweight, yoga and mobility, and workout logging/commands. Runs after every other group (including near_match), so any command already handled above never reaches here. It is a hard-block only, no allow-list: text with no keyword from either list is treated as ambiguous and passed through to the ai group, so keyword-less fitness questions (e.g. \"what muscle group does this work\") keep working. Blocks nutrition/diet, supplements, and other named off-topic domains before they reach the AI group."
+    description: "Restricts the app to workouts, lifting and strength, calisthenics and bodyweight, yoga and mobility, and workout logging/commands. Runs after every other group (including near_match), so any command already handled above never reaches here. It is a hard-block only, no allow-list: text with no keyword from any list below is treated as ambiguous and passed through to the ai group, so keyword-less fitness questions (e.g. \"what muscle group does this work\") keep working. Blocks nutrition/diet, supplements, general medical advice, off-topic chat/spam (jokes, trivia, etc.), and other named off-topic domains before they reach the AI group."
     priority: 7
     defaults: {match_type: keyword, requires_state: any, engine: python}
-    notes: Whole word match only, same mechanism as group safety. medical_advice, recovery_gear_or_wearables and general_chat_or_off_topic are part of excluded_topics but have no keyword list yet (nothing concrete to match on); add phrases here if/when examples come up. Does not run on text already captured as a note by group notes, same as safety.
+    notes: Whole word match only, same mechanism as group safety. recovery_gear_or_wearables is part of excluded_topics but has no keyword list yet (nothing concrete to match on); add phrases here if/when examples come up. Does not run on text already captured as a note by group notes, same as safety.
     intents:
       - id: off_topic_nutrition_and_diet
         response: "@off_topic"
@@ -848,6 +848,35 @@ groups:
           - homework
           - rent
           - lease
+      - id: off_topic_medical_advice
+        response: "@off_topic"
+        phrases:
+          - diagnose
+          - diagnosis
+          - prescription
+          - prescribe
+          - symptom
+          - symptoms
+          - medication
+          - medications
+          - dosage
+          - disease
+          - illness
+          - see a doctor
+          - call a doctor
+        notes: General medical questions, not a reaction to pain during an exercise. A message like "my knee hurts during squats" still belongs to group safety, which runs first and already catches hurt/pain/injury; this intent only catches requests for medical advice unrelated to a live safety trigger.
+      - id: off_topic_general_chat_or_spam
+        response: "@off_topic"
+        phrases:
+          - joke
+          - jokes
+          - poem
+          - song
+          - sing
+          - rap
+          - story
+          - riddle
+          - trivia
       - id: empty_input
         match_type: empty_input
         response: "@empty_input"
