@@ -156,6 +156,8 @@ shared_responses:
   no_workout_start: No workout is running. Say start next workout to begin.
   no_workout_print: No workout is running to print.
   stop_medical: Stop now. Please get help from a qualified professional.
+  off_topic: "This app only handles workouts\u2014lifting, calisthenics, yoga, and session logging. Nutrition, supplements, and other topics aren't covered."
+  empty_input: Enter a workout question or logging command for lifting, calisthenics, or yoga.
 
 # Every reply ends with a question that tells the user what they can do next.
 # Python builds it as: reply + " " + template filled from the first two options.
@@ -787,9 +789,73 @@ groups:
         response: Did you mean {choice_1} or {choice_2}? Say 1 or 2.
         notes: Runs when a fuzzy or name match is close but not certain. Stores the top two candidates plus the original intent and its other slots, so answer_choose_option (in pending_answers) can re-run the same request (e.g. list_workouts_in_rotation) with the chosen name filled in.
 
+  # -------------------------------------------------------------- topic guard
+  - id: topic_guard
+    description: "Restricts the app to workouts, lifting and strength, calisthenics and bodyweight, yoga and mobility, and workout logging/commands. Runs after every other group (including near_match), so any command already handled above never reaches here. It is a hard-block only, no allow-list: text with no keyword from either list is treated as ambiguous and passed through to the ai group, so keyword-less fitness questions (e.g. \"what muscle group does this work\") keep working. Blocks nutrition/diet, supplements, and other named off-topic domains before they reach the AI group."
+    priority: 7
+    defaults: {match_type: keyword, requires_state: any, engine: python}
+    notes: Whole word match only, same mechanism as group safety. medical_advice, recovery_gear_or_wearables and general_chat_or_off_topic are part of excluded_topics but have no keyword list yet (nothing concrete to match on); add phrases here if/when examples come up. Does not run on text already captured as a note by group notes, same as safety.
+    intents:
+      - id: off_topic_nutrition_and_diet
+        response: "@off_topic"
+        phrases:
+          - calorie
+          - calories
+          - macro
+          - macros
+          - protein
+          - carb
+          - carbs
+          - fat
+          - diet
+          - meal
+          - meals
+          - food
+          - eat
+          - eating
+          - recipe
+          - recipes
+          - fasting
+          - keto
+      - id: off_topic_supplements
+        response: "@off_topic"
+        phrases:
+          - supplement
+          - supplements
+          - creatine
+          - whey
+          - casein
+          - pre-workout
+          - preworkout
+          - pre workout
+          - electrolyte
+          - electrolytes
+          - vitamin
+          - vitamins
+      - id: off_topic_unrelated_domains
+        response: "@off_topic"
+        phrases:
+          - weather
+          - stock
+          - stocks
+          - crypto
+          - movie
+          - movies
+          - politics
+          - code
+          - python
+          - sql
+          - homework
+          - rent
+          - lease
+      - id: empty_input
+        match_type: empty_input
+        response: "@empty_input"
+        notes: Fires when the normalized message has no text left (blank, or only filler words). empty_input is not one of the existing match_type values (keyword, exact, template, pattern, control, pending, fuzzy, near_match, ai_example, ai_fallback, contains_word); Python needs a check for this before matching, similar to how contains_word was added for the help wildcard.
+
   # -------------------------------------------------------------------- AI
   - id: ai
-    description: The last resort. If nothing else matches, the AI answers the question. If AI is unavailable, the user gets a simple "say help" message.
+    description: The last resort for in-scope text. If nothing else matches (including topic_guard, so the text is not off-topic), the AI answers the question. If AI is unavailable, the user gets a simple "say help" message.
     priority: 7
     defaults: {requires_state: any, engine: ai}
     intents:
