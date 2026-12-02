@@ -722,7 +722,6 @@ groups:
       - {id: volume_this_week, match_type: exact, phrases: [how much did i lift this week, how much weight did i lift this week, what's my volume this week, total volume this week], response: "Total volume this week: {volume} {unit}."}
       - {id: volume_last_week, match_type: exact, phrases: [how much did i lift last week, how much weight did i lift last week, what's my volume last week, total volume last week], response: "Total volume last week: {volume} {unit}."}
 
-  # ------------------------------------------- python first, AI as backup
   # ------------------------------------------------------ patterns / edits
   - id: patterns
     description: Reads numbers from what the user says, such as "80 for 3" or "up 5". It logs sets, adds RPE, fixes the last set, and changes the next weight or reps without asking for confirmation.
