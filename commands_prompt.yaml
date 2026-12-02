@@ -299,7 +299,7 @@ groups:
               - "help with {exercise}"
             slots:
               - {name: exercise, type: exercise, required: true}
-            notes: Named exercise, so it works at home or in a workout. If the name is not a known exercise this must not match; the input falls through to the wildcard help.
+            notes: Named exercise, so it works at home or in a workout. Match the request even if the exercise name is unknown; reply "Information not found." if the exercise or its explanation is not found, without falling through to help or AI.
 
       - id: help
         notes: Variants are checked top to bottom, so help_about_app comes before the wildcard help. Exercise questions such as "help me with this exercise" or "help me with bench press" are handled by explain_exercise, which sits above this intent.
