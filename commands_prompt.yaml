@@ -802,14 +802,25 @@ groups:
 
   # -------------------------------------------------------------- topic guard
   - id: topic_guard
-    description: "Runs after higher-priority groups, including near_match. Handle empty input here; route other unmatched text to agent_command_fallback in ai_agents.yaml for contextual scope evaluation. The keyword lists below are examples of excluded topics, not hard-block matches: a mixed-topic comment must reach the agent so it can answer an independent workout portion and decline the excluded portion."
+    description: "Runs after higher-priority groups, including near_match. Return @off_topic locally for confidently identified entirely out-of-scope comments; send mixed or uncertain comments to agent_command_fallback in ai_agents.yaml. Handle empty input locally."
     priority: 7
-    defaults: {match_type: keyword, requires_state: any, engine: python}
-    notes: "The off_topic_* intents and their phrases document excluded-topic examples; do not return their responses on a keyword match before the AI scope check. The fallback returns @off_topic for exclusively excluded or unrelated text and handles mixed comments as specified in ai_agents.yaml. Empty input remains a local response. Does not run on text already captured as a note by group notes, same as safety."
+    follow_up: false
+    defaults: {match_type: topic_scope_guard, requires_state: any, engine: python}
+    notes: >-
+      Implement topic_scope_guard as a local, conservative full-comment check.
+      After normalizing case, whitespace, and trailing question marks or periods,
+      match the whole comment against an intent's local_block_phrases. Only
+      those exact matches return its response without an AI call. The
+      topic_keywords lists are examples, not standalone matches; never reject
+      a comment merely because it contains one. Any other comment, including
+      mixed or uncertain comments, falls through to the AI group. Keep empty
+      input local. Earlier safety and command rules still take priority; text
+      already captured as a note is handled by the notes group.
     intents:
       - id: off_topic_nutrition_and_diet
         response: "@off_topic"
-        phrases:
+        local_block_phrases: [what should i eat, what should i eat for dinner]
+        topic_keywords:
           - calorie
           - calories
           - macro
@@ -830,7 +841,8 @@ groups:
           - keto
       - id: off_topic_supplements
         response: "@off_topic"
-        phrases:
+        local_block_phrases: [should i take creatine]
+        topic_keywords:
           - supplement
           - supplements
           - creatine
@@ -845,7 +857,8 @@ groups:
           - vitamins
       - id: off_topic_unrelated_domains
         response: "@off_topic"
-        phrases:
+        local_block_phrases: [what is the weather, what is the weather today]
+        topic_keywords:
           - weather
           - stock
           - stocks
@@ -861,7 +874,8 @@ groups:
           - lease
       - id: off_topic_medical_advice
         response: "@off_topic"
-        phrases:
+        local_block_phrases: [prescribe medication]
+        topic_keywords:
           - diagnose
           - diagnosis
           - prescription
@@ -878,7 +892,8 @@ groups:
         notes: General medical questions, not a reaction to pain during an exercise. A message like "my knee hurts during squats" still belongs to group safety, which runs first and already catches hurt/pain/injury; this intent only catches requests for medical advice unrelated to a live safety trigger.
       - id: off_topic_general_chat_or_spam
         response: "@off_topic"
-        phrases:
+        local_block_phrases: [tell me a joke, tell me a story]
+        topic_keywords:
           - joke
           - jokes
           - poem
@@ -892,11 +907,15 @@ groups:
         match_type: empty_input
         response: "@empty_input"
         notes: Fires when the normalized message has no text left (blank, or only filler words). empty_input is not one of the existing match_type values (keyword, exact, template, pattern, control, pending, fuzzy, near_match, ai_example, ai_fallback, contains_word); Python needs a check for this before matching, similar to how contains_word was added for the help wildcard.
+    examples:
+      - {comment: "Should I take creatine?", expected: "Return @off_topic locally; do not call AI."}
+      - {comment: "How do I squat, and should I take creatine?", expected: "Pass to agent_command_fallback."}
+      - {comment: "What muscle group does this work?", expected: "Pass to agent_command_fallback."}
 
   # -------------------------------------------------------------------- AI
   - id: ai
     description: "The last resort for unmatched text. agent_command_fallback in ai_agents.yaml evaluates scope and answers eligible portions. If AI is unavailable, the user gets a simple 'say help' message."
-    priority: 7
+    priority: 8
     defaults: {requires_state: any, engine: ai}
     intents:
       - id: ai_examples
