@@ -672,6 +672,18 @@ groups:
         next_options: [done on target, skip exercise]
         response: "Currently in {exercise}, {metrics}."
         notes: Basic metrics only, no set info. Python fills {metrics} from the current exercise, for example "100 lb, 10 reps" for a weighted exercise or "40s" for a timed one.
+      - id: current_exercise_muscles
+        phrases:
+          - which muscle does this work
+          - what muscles does this exercise work
+          - what muscle group does this target
+          - which muscles am i working
+          - what does this exercise work
+          - what muscles does this movement target
+          - what muscles
+          - muscles worked
+        response: "{exercise} works {target_muscles}."
+        notes: Python resolves the current exercise from the active session and reads its stored target muscles. If there is no current exercise or no muscle data is available, say so instead of guessing or using AI.
       - {id: sets_left, phrases: [how many sets left], response: "{sets_left} sets left in this workout."}
       - {id: time_left, phrases: [how long is this workout, how much time is left], response: "About {minutes_left} minutes left."}
 
