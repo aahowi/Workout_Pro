@@ -243,7 +243,7 @@ groups:
 
   # --------------------------------------------------------------- control
   - id: control
-    description: These are everyday commands the user can say at any time to manage the conversation with the app. They aren’t about exercises themselves.
+    description: Conversation controls and exercise information commands.
     priority: 2
     defaults: {match_type: control, requires_state: any, engine: python}
     intents:
@@ -300,6 +300,49 @@ groups:
             slots:
               - {name: exercise, type: exercise, required: true}
             notes: Named exercise, so it works at home or in a workout. Match the request even if the exercise name is unknown; reply "Information not found." if the exercise or its explanation is not found, without falling through to help or AI.
+
+      - id: exercise_muscles
+        description: Identifies stored primary and secondary muscles for the current exercise or a named exercise.
+        response: "{exercise}: Primary muscles (main muscles worked): {primary_muscles}. Secondary muscles (supporting muscles): {secondary_muscles}."
+        notes: List each category separately; if either category is unavailable, say so for that category. Use stored data only; do not guess or use AI. Information only, it changes nothing.
+        variants:
+          - id: current_exercise_muscles
+            match_type: exact
+            requires_state: workout_active
+            engine: python
+            wrong_state_response: "@no_workout"
+            phrases:
+              - which muscle does this work
+              - what muscle does this work
+              - what muscles does this work
+              - which muscles does this work
+              - what muscle does this engage
+              - what muscles does this engage
+              - what muscles does this exercise work
+              - what muscle group does this target
+              - what muscle group does this work
+              - which muscles am i working
+              - what does this exercise work
+              - what muscles does this movement target
+              - what muscles
+              - muscles worked
+            notes: Resolve the current exercise from the active session. If there is no current exercise, say so.
+          - id: named_exercise_muscles
+            match_type: template
+            requires_state: any
+            engine: python
+            phrases:
+              - "what muscle does {exercise} engage"
+              - "what muscles does {exercise} engage"
+              - "what muscles do {exercise} engage"
+              - "what muscle does {exercise} work"
+              - "what muscles does {exercise} work"
+              - "what muscles do {exercise} work"
+              - "which muscles does {exercise} work"
+              - "what muscle group does {exercise} target"
+            slots:
+              - {name: exercise, type: exercise, required: true}
+            notes: Match even if the named exercise is unknown; reply "Information not found." if it is not found, without falling through to AI. References to "this" mean the current exercise, never an exercise named "this"; use the active-session variant or its wrong-state response.
 
       - id: help
         notes: Variants are checked top to bottom, so help_about_app comes before the wildcard help. Exercise questions such as "help me with this exercise" or "help me with bench press" are handled by explain_exercise, which sits above this intent.
@@ -672,18 +715,6 @@ groups:
         next_options: [done on target, skip exercise]
         response: "Currently in {exercise}, {metrics}."
         notes: Basic metrics only, no set info. Python fills {metrics} from the current exercise, for example "100 lb, 10 reps" for a weighted exercise or "40s" for a timed one.
-      - id: current_exercise_muscles
-        phrases:
-          - which muscle does this work
-          - what muscles does this exercise work
-          - what muscle group does this target
-          - which muscles am i working
-          - what does this exercise work
-          - what muscles does this movement target
-          - what muscles
-          - muscles worked
-        response: "{exercise}: Primary muscles (main muscles worked): {primary_muscles}. Secondary muscles (supporting muscles): {secondary_muscles}."
-        notes: Python resolves the current exercise from the active session and reads its stored primary and secondary muscles. List each category separately; if either category is unavailable, say so for that category. If there is no current exercise, say so. Do not guess or use AI.
       - {id: sets_left, phrases: [how many sets left], response: "{sets_left} sets left in this workout."}
       - {id: time_left, phrases: [how long is this workout, how much time is left], response: "About {minutes_left} minutes left."}
 
@@ -910,7 +941,7 @@ groups:
     examples:
       - {comment: "Should I take creatine?", expected: "Return @off_topic locally; do not call AI."}
       - {comment: "How do I squat, and should I take creatine?", expected: "Pass to agent_command_fallback."}
-      - {comment: "What muscle group does this work?", expected: "Pass to agent_command_fallback."}
+      - {comment: "How should I structure my workout?", expected: "Pass to agent_command_fallback."}
 
   # -------------------------------------------------------------------- AI
   - id: ai
@@ -922,7 +953,7 @@ groups:
         match_type: ai_example
         notes: Examples for the AI prompt. Not matched directly.
         variants:
-          - {fn: ai_answer_question, phrases: [what muscle group does this work]}
+          - {fn: ai_answer_question, phrases: [how should i structure my workout]}
           - {fn: ai_safety_question, phrases: [is this exercise safe with a bad knee]}
           - {fn: ai_coaching_question, phrases: [how many sets should i do]}
           - {fn: ai_equipment_alternative, phrases: [what can i use instead of a barbell]}
