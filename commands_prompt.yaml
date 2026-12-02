@@ -255,7 +255,7 @@ groups:
       - id: explain_exercise
         description: Explains an exercise, including "help me with ..." wording. "this" means the current exercise in the active session; a named exercise works in any state. Placed above help so these phrases win over the wildcard help.
         response: "{stored_explanation}"
-        notes: Named exercises use a stored explanation if one exists; otherwise AI explains. Information only, it changes nothing.
+        notes: Use the stored explanation for named exercises. If the exercise or its explanation is not found, reply "Information not found." Do not use AI. Information only, it changes nothing.
         variants:
           - match_type: exact
             requires_state: workout_active
@@ -286,7 +286,7 @@ groups:
             notes: Resolve the current exercise from the active session and return its stored description as stored_explanation. If there is no current exercise or description, say so; do not generate an explanation.
           - match_type: template
             requires_state: any
-            engine: python_then_ai
+            engine: python
             phrases:
               - "explain {exercise}"
               - "how do i do {exercise}"
