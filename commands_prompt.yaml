@@ -682,8 +682,8 @@ groups:
           - what muscles does this movement target
           - what muscles
           - muscles worked
-        response: "{exercise} works {target_muscles}."
-        notes: Python resolves the current exercise from the active session and reads its stored target muscles. If there is no current exercise or no muscle data is available, say so instead of guessing or using AI.
+        response: "{exercise}: Primary muscles (main muscles worked): {primary_muscles}. Secondary muscles (supporting muscles): {secondary_muscles}."
+        notes: Python resolves the current exercise from the active session and reads its stored primary and secondary muscles. List each category separately; if either category is unavailable, say so for that category. If there is no current exercise, say so. Do not guess or use AI.
       - {id: sets_left, phrases: [how many sets left], response: "{sets_left} sets left in this workout."}
       - {id: time_left, phrases: [how long is this workout, how much time is left], response: "About {minutes_left} minutes left."}
 
