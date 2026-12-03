@@ -35,6 +35,7 @@ agents:
           paid:
             provider: provider_name
             model: paid_model_id
+            api_key: paid_model_id
       instructions: >-
         Include the coaching task, the user's answers, and the exact rotation
         import format and required fields from the app. Request a complete
@@ -93,6 +94,7 @@ agents:
         free:
           provider: provider_name
           model: free_model_id
+          api_key: free_model_id
     routing: >-
       Run as the command flow's final fallback after existing higher-priority
       commands and safety rules. Coordinate with commands_prompt.yaml: its
