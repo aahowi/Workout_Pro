@@ -12,9 +12,18 @@ implementation_guidance:
     For either agent, retrieve relevant bio information from the authenticated
     user's profile and include only fields needed for the request, such as age
     and sex when available and relevant. Respect the app's privacy and consent
-    settings. Omit missing fields rather than guessing; do not infer abilities
-    from age or sex alone. Surface profile retrieval errors rather than treating
-    them as missing data.
+    settings. Do not infer abilities from age or sex alone. Surface profile
+    retrieval errors rather than treating them as missing data.
+  - >-
+    Before calling either agent, Python checks the profile for age, weight,
+    and height. For each missing field, Python asks the user what value to use
+    for this request, one question at a time, without calling the LLM. Ask
+    again on each new agent request while the profile field remains missing;
+    do not ask for fields already available. Include units for weight and
+    height, asking for them if needed. Validate answers locally and ask again
+    if invalid. Let the user decline or cancel; if declined, omit that value
+    rather than guessing, and if cancelled, do not call the LLM. Use supplied
+    answers as request context without saving them to the profile automatically.
 
 agents:
   agent_build_new:

@@ -962,4 +962,4 @@ groups:
         match_type: ai_fallback
         phrases: ["*"]
         response: I can't reach AI right now. Say help to see what I can do.
-        notes: Catch-all. Send the text, app location, relevant session context, relevant authenticated user profile information, and applicable JSON template to agent_command_fallback, following the profile privacy guidance in ai_agents.yaml. Validate proposed JSON and show a user-friendly explanation; any proposed change opens confirm_change before applying. The response is only shown when AI is unavailable.
+        notes: Catch-all. Before calling the agent, Python asks for missing age, weight, and height as specified in ai_agents.yaml, without using AI. Send the text, app location, relevant session context, resulting profile context, and applicable JSON template to agent_command_fallback, following the profile privacy guidance in ai_agents.yaml. Validate proposed JSON and show a user-friendly explanation; any proposed change opens confirm_change before applying. The response is only shown when AI is unavailable.
