@@ -10,20 +10,30 @@ implementation_guidance:
     define enough information to implement a behavior reliably.
   - >-
     For either agent, retrieve relevant bio information from the authenticated
-    user's profile and include only fields needed for the request, such as age
-    and sex when available and relevant. Respect the app's privacy and consent
-    settings. Do not infer abilities from age or sex alone. Surface profile
-    retrieval errors rather than treating them as missing data.
+    user's profile, including the required age, weight, and height, and only
+    other fields needed for the request, such as sex when available and
+    relevant. Respect the app's privacy and consent settings. Do not infer
+    abilities from age or sex alone. Surface profile retrieval errors rather
+    than treating them as missing data.
   - >-
     Before calling either agent, Python checks the profile for age, weight,
     and height. For each missing field, Python asks the user what value to use
-    for this request, one question at a time, without calling the LLM. Ask
-    again on each new agent request while the profile field remains missing;
-    do not ask for fields already available. Include units for weight and
-    height, asking for them if needed. Validate answers locally and ask again
-    if invalid. Let the user decline or cancel; if declined, omit that value
-    rather than guessing, and if cancelled, do not call the LLM. Use supplied
-    answers as request context without saving them to the profile automatically.
+    for this request, one question at a time, without calling the LLM. Tell
+    them: "Enter the age, weight, and height you want the AI's answer to be
+    based on. These don't have to be your own." Ask again on each new agent
+    request while the profile field remains missing; do not ask for fields
+    already available. Include units for weight and height, asking for them
+    if needed. Validate answers locally and ask again if invalid. All three
+    valid values are required before any LLM call; if the user does not
+    provide them or cancels, do not call the LLM. Once missing values are
+    provided, ask whether to save them in the profile. Save only with explicit
+    approval and report any save failure; otherwise use them for this request
+    without saving. Never invent missing values.
+  - >-
+    Test both agents with complete, missing, invalid, and cancelled profile
+    inputs. Verify missing values are asked locally before any LLM call, that
+    all three values reach the request, and that profile changes occur only
+    after approval; cover save failures and repeated requests without saving.
 
 agents:
   agent_build_new:
