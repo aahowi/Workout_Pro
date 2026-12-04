@@ -367,7 +367,7 @@ groups:
             match_type: contains_word   # wildcard - any input containing the word "help" that no variant above matched
             phrases: [help]
             requires_state: Home_Coach
-            response: "You can say: start next workout, start workout [name], free ball, build new workout, list my workouts, list my rotations, list exercises in [workout name], status. You can also ask me questions."
+            response: "You can say: start next workout, start workout [name], free ball, build new rotation, list my workouts, list my rotations, list exercises in [workout name], status. You can also ask me questions."
           - id: show_help_active
             follow_up: false
             match_type: contains_word   # wildcard, same as show_help_home
@@ -517,14 +517,14 @@ groups:
       - id: build_new_workout
         requires_state: any
         wrong_state_response: null
-        phrases: [build new workout]
-        response: This feature not available yet via text. Checkout the website.
+        phrases: [build new rotation, build new rotations, build new workout, build new routine, build new routines]
+        response: This feature is not available yet via WhatsApp. Check out the website.
       - id: pro_rotations
         requires_state: any
         wrong_state_response: null
         phrases: [pro rotations]
         response: This feature not available yet via text. Checkout the website.
-        notes: Same reply as build_new_workout, kept as its own intent so it can change separately.
+        notes: Kept as its own intent so its response can change separately.
       - id: whats_next
         phrases: [what's next]
         variants:
