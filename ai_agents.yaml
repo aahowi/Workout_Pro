@@ -34,6 +34,21 @@ implementation_guidance:
     inputs. Verify missing values are asked locally before any LLM call, that
     all three values reach the request, and that profile changes occur only
     after approval; cover save failures and repeated requests without saving.
+    Verify optional goals are included when provided and that leaving them
+    blank does not prevent an LLM call.
+
+profile_context_input:
+  goals:
+    label: "tell me about your goals"
+    type: text
+    required: false
+    location: "Alongside age, weight, and height in the user's profile and AI context entry."
+    behavior: >-
+      Allow the user to enter or leave their goals blank. Include provided
+      goals as context for either agent, following the profile privacy and
+      consent guidance above. If goals are absent, do not invent them or
+      prevent an LLM call. Apply the same explicit-approval requirement for
+      saving request-entered values to the profile.
 
 agents:
   agent_build_new:
